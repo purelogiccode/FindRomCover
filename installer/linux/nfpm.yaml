@@ -34,8 +34,8 @@ contents:
     dst: /opt/findromcover/README.md
   - src: @STAGE_DIR@/WhatsNew.md
     dst: /opt/findromcover/WhatsNew.md
-  - src: @REPO_ROOT@/installer/linux/findromcover.desktop
-    dst: /usr/share/applications/findromcover.desktop
+  - src: @REPO_ROOT@/installer/linux/com.purelogiccode.FindRomCover.desktop
+    dst: /usr/share/applications/com.purelogiccode.FindRomCover.desktop
   - src: @APPDATA@
     dst: /usr/share/metainfo/com.purelogiccode.FindRomCover.appdata.xml
   - src: @REPO_ROOT@/FindRomCover/icon/icon.png

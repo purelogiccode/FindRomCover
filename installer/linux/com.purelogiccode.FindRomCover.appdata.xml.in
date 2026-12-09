@@ -18,7 +18,7 @@
       <li>a vision-capable AI model that picks the best candidate.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">findromcover.desktop</launchable>
+  <launchable type="desktop-id">com.purelogiccode.FindRomCover.desktop</launchable>
   <url type="homepage">https://github.com/purelogiccode/FindRomCover</url>
   <url type="bugtracker">https://github.com/purelogiccode/FindRomCover/issues</url>
   <url type="vcs-browser">https://github.com/purelogiccode/FindRomCover</url>

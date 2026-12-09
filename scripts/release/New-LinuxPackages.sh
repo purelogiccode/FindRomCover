@@ -64,8 +64,8 @@ mkdir -p "$app_dir/usr/bin" \
     "$app_dir/usr/share/metainfo"
 
 cp -R "$stage_dir"/. "$app_dir/usr/bin/"
-cp "$root/installer/linux/findromcover.desktop" "$app_dir/findromcover.desktop"
-cp "$root/installer/linux/findromcover.desktop" "$app_dir/usr/share/applications/findromcover.desktop"
+cp "$root/installer/linux/com.purelogiccode.FindRomCover.desktop" "$app_dir/com.purelogiccode.FindRomCover.desktop"
+cp "$root/installer/linux/com.purelogiccode.FindRomCover.desktop" "$app_dir/usr/share/applications/com.purelogiccode.FindRomCover.desktop"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/findromcover.png"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/usr/share/icons/hicolor/256x256/apps/findromcover.png"
 cp "$appdata_file" "$app_dir/usr/share/metainfo/com.purelogiccode.FindRomCover.appdata.xml"
