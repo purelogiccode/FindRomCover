@@ -20,27 +20,31 @@ if [[ ! -f "$stage_dir/FindRomCover" ]]; then
     exit 1
 fi
 
-dmg_root=$(mktemp -d)
-trap 'rm -rf "$dmg_root"' EXIT
-
+work_dir=$(mktemp -d)
+dmg_root="$work_dir/dmg"
 app="$dmg_root/FindRomCover.app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+iconset="$work_dir/icon.iconset"
+rw_image="$work_dir/FindRomCover-rw.dmg"
+mount_point="$work_dir/mount"
 
+cleanup() {
+    hdiutil detach "$mount_point" -quiet 2>/dev/null || true
+    rm -rf "$work_dir"
+}
+trap cleanup EXIT
+
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset"
 cp -R "$stage_dir"/. "$app/Contents/MacOS/"
 chmod +x "$app/Contents/MacOS/FindRomCover"
-
-iconset=$(mktemp -d)
-trap 'rm -rf "$dmg_root" "$iconset"' EXIT
-mkdir -p "$iconset/icon.iconset"
 
 icon_source="$root/FindRomCover/icon/icon.png"
 for size in 16 32 128 256 512; do
     sips -z "$size" "$size" "$icon_source" \
-        --out "$iconset/icon.iconset/icon_${size}x${size}.png" >/dev/null
+        --out "$iconset/icon_${size}x${size}.png" >/dev/null
     sips -z "$((size * 2))" "$((size * 2))" "$icon_source" \
-        --out "$iconset/icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+        --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
-iconutil -c icns "$iconset/icon.iconset" -o "$app/Contents/Resources/icon.icns"
+iconutil -c icns "$iconset" -o "$app/Contents/Resources/icon.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -74,7 +78,15 @@ PLIST
 cp "$root/LICENSE.txt" "$root/README.md" "$root/WhatsNew.md" "$dmg_root/"
 ln -s /Applications "$dmg_root/Applications"
 
-hdiutil create -volname "FindRomCover ${version}" -srcfolder "$dmg_root" \
-    -ov -format UDZO "$out_file"
+# hdiutil's automatic sizing can underestimate the image, so create a generous
+# read-write image, populate it, then convert it to the compressed distribution.
+size_mb=$(($(du -sk "$dmg_root" | cut -f1) / 1024 + 128))
+mkdir -p "$mount_point"
+hdiutil create -size "${size_mb}m" -fs HFS+ -volname "FindRomCover ${version}" -ov "$rw_image"
+hdiutil attach "$rw_image" -nobrowse -readwrite -mountpoint "$mount_point"
+cp -R "$dmg_root"/. "$mount_point"/
+sync
+hdiutil detach "$mount_point" -quiet
+hdiutil convert "$rw_image" -format UDZO -ov -o "$out_file"
 
 ls -l "$out_file"
