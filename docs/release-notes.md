@@ -8,12 +8,12 @@ Small packaging update for Linux software centers.
 
 ### Installers & Packages
 
-- **AppStream metadata** — the Linux `.deb`, `.rpm`, and AppImage packages now install `findromcover.appdata.xml`. GNOME Software and KDE Discover can show the application name, summary, description, screenshot, license, and release information instead of treating it as an unknown package.
+- **AppStream metadata** — the Linux `.deb`, `.rpm`, and AppImage packages now install `com.purelogiccode.FindRomCover.appdata.xml`. GNOME Software and KDE Discover can show the application name, summary, description, screenshot, license, and release information instead of treating it as an unknown package.
 - **Packaging-only change** — the application binaries and behavior are identical to 3.6.1.
 
 ### Under the Hood
 
-- The metadata is generated from `installer/linux/findromcover.appdata.xml.in` with the release version and date, and is installed to `/usr/share/metainfo/findromcover.appdata.xml` by both nfpm and the AppImage layout.
+- The metadata is generated from `installer/linux/com.purelogiccode.FindRomCover.appdata.xml.in` with the release version and date, and is installed to `/usr/share/metainfo/com.purelogiccode.FindRomCover.appdata.xml` by both nfpm and the AppImage layout.
 - Version bumped to **3.6.2**.
 
 ## 3.6.1 — 2026-12-09

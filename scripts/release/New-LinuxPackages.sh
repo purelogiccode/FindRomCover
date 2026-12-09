@@ -40,7 +40,7 @@ stage_dir=$(cd "$stage_dir" && pwd)
 release_date=$(date -u +%Y-%m-%d)
 sed -e "s|@VERSION@|$version|g" \
     -e "s|@DATE@|$release_date|g" \
-    "$root/installer/linux/findromcover.appdata.xml.in" > "$appdata_file"
+    "$root/installer/linux/com.purelogiccode.FindRomCover.appdata.xml.in" > "$appdata_file"
 
 sed -e "s|@STAGE_DIR@|$stage_dir|g" \
     -e "s|@REPO_ROOT@|$root|g" \
@@ -68,7 +68,7 @@ cp "$root/installer/linux/findromcover.desktop" "$app_dir/findromcover.desktop"
 cp "$root/installer/linux/findromcover.desktop" "$app_dir/usr/share/applications/findromcover.desktop"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/findromcover.png"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/usr/share/icons/hicolor/256x256/apps/findromcover.png"
-cp "$appdata_file" "$app_dir/usr/share/metainfo/findromcover.appdata.xml"
+cp "$appdata_file" "$app_dir/usr/share/metainfo/com.purelogiccode.FindRomCover.appdata.xml"
 
 cat > "$app_dir/AppRun" <<'APPRUN'
 #!/bin/sh

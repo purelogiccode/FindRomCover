@@ -41,7 +41,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 ## What's New in 3.6
 
 - **Native packages everywhere** — Windows ships a per-user Inno Setup installer next to the portable zip, Linux ships `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` for x64 and ARM64, and macOS ships a `.dmg` with a `FindRomCover.app` bundle.
-- **Linux software-center metadata** — the `.deb`, `.rpm`, and AppImage include AppStream metadata (`findromcover.appdata.xml`) so GNOME Software and KDE Discover show the proper name, summary, screenshot, license, and release notes.
+- **Linux software-center metadata** — the `.deb`, `.rpm`, and AppImage include AppStream metadata (`com.purelogiccode.FindRomCover.appdata.xml`) so GNOME Software and KDE Discover show the proper name, summary, screenshot, license, and release notes.
 - **Log window reopens reliably** — the *Show/Hide Log Window* menu item no longer throws `Cannot re-show a closed window`; the log window is recreated on demand instead of reusing a closed instance.
 - **.NET 11 stack** — targets .NET 11 with C# 15 and updates Avalonia 12.2.1, MessagePack 4.0.0, Magick.NET 15.1.2, Microsoft.Data.Sqlite/DI 11.0.1, and Serilog 4.4.2 / Sinks.File 8.0.0. Released bundles now require the .NET 11 runtime.
 

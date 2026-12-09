@@ -6,6 +6,6 @@ Comment=Find and save missing cover art for retro game ROM collections
 Exec=findromcover
 Icon=findromcover
 Terminal=false
-Categories=Game;Utility;
+Categories=Game;
 Keywords=rom;mame;cover;art;emulator;
 StartupNotify=true
