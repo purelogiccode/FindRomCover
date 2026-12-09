@@ -1,3 +1,39 @@
+# FindRomCover 3.6.2 - What's New
+
+Small packaging update for Linux software centers.
+
+## Installers & Packages
+
+- **AppStream metadata** - the Linux `.deb`, `.rpm`, and AppImage packages now install `findromcover.appdata.xml`. GNOME Software and KDE Discover can show the application name, summary, description, screenshot, license, and release information instead of treating it as an unknown package.
+- **Packaging-only change** - the application binaries and behavior are identical to 3.6.1.
+
+## Under the Hood
+
+- The metadata is generated from `installer/linux/findromcover.appdata.xml.in` with the release version and date, and is installed to `/usr/share/metainfo/findromcover.appdata.xml` by both nfpm and the AppImage layout.
+- Version bumped to **3.6.2**.
+
+## Download
+
+- `release_3.6.2_win-x64_setup.exe` - Windows x64 installer
+- `release_3.6.2_win-x64.zip` - Windows x64 portable
+- `release_3.6.2_win-arm64_setup.exe` - Windows ARM64 installer
+- `release_3.6.2_win-arm64.zip` - Windows ARM64 portable
+- `release_3.6.2_linux-x64.deb` - Debian/Ubuntu x64
+- `release_3.6.2_linux-x64.rpm` - Fedora/RHEL x64
+- `release_3.6.2_linux-x64.AppImage` - Linux x64 AppImage
+- `release_3.6.2_linux-x64.tar.gz` - Linux x64 portable
+- `release_3.6.2_linux-arm64.deb` - Debian/Ubuntu ARM64
+- `release_3.6.2_linux-arm64.rpm` - Fedora/RHEL ARM64
+- `release_3.6.2_linux-arm64.AppImage` - Linux ARM64 AppImage
+- `release_3.6.2_linux-arm64.tar.gz` - Linux ARM64 portable
+- `release_3.6.2_osx-arm64.dmg` - macOS Apple Silicon
+
+> **Note:** there is no Intel-Mac build: Magick.NET 15 (the image conversion engine) no longer ships a macOS x64 native library.
+
+All builds are framework-dependent and require the [.NET 11.0 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (the base runtime; the Windows Desktop Runtime is not required because the UI is Avalonia). The Windows installer and portable zip extract a single `FindRomCover.exe`; the Linux packages install `findromcover`; the macOS disk image contains `FindRomCover.app`. Each release also includes `LICENSE.txt`, `README.md`, and `WhatsNew.md`.
+
+---
+
 # FindRomCover 3.6.1 - What's New
 
 This release changes how FindRomCover is delivered: every platform now has a native

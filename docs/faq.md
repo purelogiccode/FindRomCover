@@ -8,7 +8,7 @@ Yes. FindRomCover is free software licensed under the GNU General Public License
 
 ### Which platforms are supported?
 
-Windows 10 and later, Linux, and macOS. Version 3.6.0 is built with Avalonia 12.2.1 on .NET 11, so the same application runs on all three platforms. The embedded browser uses the native web view of each platform: WebView2 on Windows, WKWebView on macOS, and WebKitGTK on Linux.
+Windows 10 and later, Linux, and macOS. Version 3.6.2 is built with Avalonia 12.2.1 on .NET 11, so the same application runs on all three platforms. The embedded browser uses the native web view of each platform: WebView2 on Windows, WKWebView on macOS, and WebKitGTK on Linux.
 
 ### Does it download ROMs?
 

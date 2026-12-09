@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.purelogiccode.FindRomCover</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>FindRomCover</name>
+  <summary>Find and save missing cover art for retro game ROM collections</summary>
+  <description>
+    <p>
+      FindRomCover scans your ROM folder, detects games that do not have cover art yet,
+      and helps you find and save the right image for each game.
+    </p>
+    <p>It can search:</p>
+    <ul>
+      <li>your own image folder using similarity matching;</li>
+      <li>Google and Bing image search through the embedded web view;</li>
+      <li>the Google Custom Search API;</li>
+      <li>a vision-capable AI model that picks the best candidate.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">findromcover.desktop</launchable>
+  <url type="homepage">https://github.com/purelogiccode/FindRomCover</url>
+  <url type="bugtracker">https://github.com/purelogiccode/FindRomCover/issues</url>
+  <url type="vcs-browser">https://github.com/purelogiccode/FindRomCover</url>
+  <developer id="com.purelogiccode">
+    <name>Pure Logic Code</name>
+  </developer>
+  <categories>
+    <category>Game</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>rom</keyword>
+    <keyword>mame</keyword>
+    <keyword>cover</keyword>
+    <keyword>artwork</keyword>
+    <keyword>emulator</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>FindRomCover main window</caption>
+      <image type="source">https://raw.githubusercontent.com/purelogiccode/FindRomCover/master/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

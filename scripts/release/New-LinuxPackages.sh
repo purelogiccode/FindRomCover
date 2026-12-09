@@ -27,8 +27,9 @@ fi
 
 app_dir=$(mktemp -d)
 nfpm_config=$(mktemp)
+appdata_file=$(mktemp)
 cleanup() {
-    rm -rf "$app_dir" "$nfpm_config"
+    rm -rf "$app_dir" "$nfpm_config" "$appdata_file"
 }
 trap cleanup EXIT
 
@@ -36,8 +37,14 @@ echo "Creating release_${version}_${rid}.tar.gz"
 tar -czf "$out_dir/release_${version}_${rid}.tar.gz" -C "$stage_dir" .
 
 stage_dir=$(cd "$stage_dir" && pwd)
+release_date=$(date -u +%Y-%m-%d)
+sed -e "s|@VERSION@|$version|g" \
+    -e "s|@DATE@|$release_date|g" \
+    "$root/installer/linux/findromcover.appdata.xml.in" > "$appdata_file"
+
 sed -e "s|@STAGE_DIR@|$stage_dir|g" \
     -e "s|@REPO_ROOT@|$root|g" \
+    -e "s|@APPDATA@|$appdata_file|g" \
     -e "s|@VERSION@|$version|g" \
     -e "s|@DEB_ARCH@|$deb_arch|g" \
     "$root/installer/linux/nfpm.yaml" > "$nfpm_config"
@@ -53,13 +60,15 @@ echo "Creating release_${version}_${rid}.rpm"
 echo "Creating release_${version}_${rid}.AppImage"
 mkdir -p "$app_dir/usr/bin" \
     "$app_dir/usr/share/applications" \
-    "$app_dir/usr/share/icons/hicolor/256x256/apps"
+    "$app_dir/usr/share/icons/hicolor/256x256/apps" \
+    "$app_dir/usr/share/metainfo"
 
 cp -R "$stage_dir"/. "$app_dir/usr/bin/"
 cp "$root/installer/linux/findromcover.desktop" "$app_dir/findromcover.desktop"
 cp "$root/installer/linux/findromcover.desktop" "$app_dir/usr/share/applications/findromcover.desktop"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/findromcover.png"
 cp "$root/FindRomCover/icon/icon.png" "$app_dir/usr/share/icons/hicolor/256x256/apps/findromcover.png"
+cp "$appdata_file" "$app_dir/usr/share/metainfo/findromcover.appdata.xml"
 
 cat > "$app_dir/AppRun" <<'APPRUN'
 #!/bin/sh

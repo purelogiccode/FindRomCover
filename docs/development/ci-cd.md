@@ -142,19 +142,19 @@ Then copy the contents of `wiki-out` into a clone of the wiki repository and pus
 
 ## Release process
 
-Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.6.1`) is pushed. The workflow also supports `workflow_dispatch` with a `tag` input for a packaging dry run: it builds every artifact but skips the GitHub release.
+Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.6.2`) is pushed. The workflow also supports `workflow_dispatch` with a `tag` input for a packaging dry run: it builds every artifact but skips the GitHub release.
 
 ### Before tagging
 
 1. Update the version in `FindRomCover/FindRomCover.csproj` (`Version`, `AssemblyVersion`, and `FileVersion`) and in `FindRomCover.Tests/FindRomCover.Tests.csproj` (`AssemblyVersion` and `FileVersion`) — keep both in sync. The release workflow fails when any of them differs from the tag.
 2. Update `README.md`, `WhatsNew.md`, and `docs/release-notes.md`.
 3. Build, test, and format locally, then push to `master` and confirm CI is green. This push also redeploys the documentation site and the wiki through `docs.yml`.
-4. Optionally dry-run the packaging with `gh workflow run release.yml -f tag=release_3.6.1`; no release is created and the artifacts are kept on the run page.
+4. Optionally dry-run the packaging with `gh workflow run release.yml -f tag=release_3.6.2`; no release is created and the artifacts are kept on the run page.
 5. Create and push the tag:
 
    ```bash
-   git tag release_3.6.1
-   git push origin release_3.6.1
+   git tag release_3.6.2
+   git push origin release_3.6.2
    ```
 
 ### Release workflow jobs
@@ -210,7 +210,7 @@ The status-check ruleset has an administrator bypass so direct pushes keep worki
 
 ## Versioning
 
-Versions follow a `major.minor.patch` scheme. Tags use the `release_` prefix (for example `release_3.6.0`). The application version lives in the project file, and the documentation release notes mirror the GitHub releases. `release.yml` refuses to publish a tag that does not match the project files.
+Versions follow a `major.minor.patch` scheme. Tags use the `release_` prefix (for example `release_3.6.2`). The application version lives in the project file, and the documentation release notes mirror the GitHub releases. `release.yml` refuses to publish a tag that does not match the project files.
 
 ## Related pages
 

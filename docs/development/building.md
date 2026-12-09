@@ -53,7 +53,7 @@ dotnet publish FindRomCover/FindRomCover.csproj -c Release -r osx-arm64 --self-c
 
 Add `-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` to produce a single executable with the native libraries (Skia, HarfBuzz, Magick.NET, SQLite) embedded inside it. The .NET runtime itself is never bundled — releases stay framework-dependent. The archive also carries `mame.dat`, `audio/click.mp3`, and `FindRomCover.xml` next to the executable.
 
-Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.6.1_win-x64.zip`) to match the naming used on the Releases page.
+Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.6.2_win-x64.zip`) to match the naming used on the Releases page.
 
 ### Release packages
 
@@ -63,7 +63,7 @@ Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.6.1_wi
 2. Stage the output with `scripts/release/Stage-Bundle.ps1`, which copies `LICENSE.txt`, `README.md`, and `WhatsNew.md` next to the executable and removes any `*.pdb` files.
 3. Produce the platform packages:
    - **Windows** - `scripts/release` does not wrap the zip; use `Compress-Archive` as above, and compile `installer/windows/FindRomCover.iss` with Inno Setup 6 (`ISCC.exe /DMyVersion=... /DMyRid=... /DMyArch=... /DMySource=... /DMyOutput=... /DMyIcon=...`).
-   - **Linux** - run `scripts/release/New-LinuxPackages.sh`; it creates the `.tar.gz`, the `.deb` and `.rpm` through [nfpm](https://nfpm.goreleaser.com) (config in `installer/linux/nfpm.yaml`), and the `.AppImage` through [appimagetool](https://github.com/AppImage/appimagetool).
+   - **Linux** - run `scripts/release/New-LinuxPackages.sh`; it creates the `.tar.gz`, the `.deb` and `.rpm` through [nfpm](https://nfpm.goreleaser.com) (config in `installer/linux/nfpm.yaml`), and the `.AppImage` through [appimagetool](https://github.com/AppImage/appimagetool). The script also generates the AppStream metadata from `installer/linux/findromcover.appdata.xml.in` and installs it to `/usr/share/metainfo/findromcover.appdata.xml` in every package.
    - **macOS** - run `scripts/release/New-MacDmg.sh`; it builds `FindRomCover.app` (including a generated `.icns` icon) and wraps it in a `.dmg` with `hdiutil`.
 
 The Linux packaging must run on the target architecture (the release workflow uses `ubuntu-latest` for x64 and `ubuntu-24.04-arm` for ARM64) so `appimagetool` embeds the matching runtime.
@@ -80,7 +80,7 @@ Do not embed the .NET runtime, and do not delete existing archives in `FindRomCo
 | Language version | C# 15 |
 | Nullable | Enabled |
 | UI framework | Avalonia `12.2.1` |
-| Assembly/file version | `3.6.1` (kept in `FindRomCover.csproj`) |
+| Assembly/file version | `3.6.2` (kept in `FindRomCover.csproj`) |
 | `mame.dat` | Copied to the output directory on every build |
 | `settings.dat` | Never copied to the output directory |
 

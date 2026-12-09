@@ -32,7 +32,7 @@
 # FindRomCover
 
 A powerful cross-platform desktop application (Windows, Linux, and macOS) designed to help you automatically find and download missing cover art for your retro gaming ROM collection.
-It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates. Version **3.6** moves the application to .NET 11, refreshes the UI and logging stack, and fixes reopening the log window. Version **3.6.1** adds native installers: Windows setup, Linux deb/rpm/AppImage/tar.gz, and a macOS disk image.
+It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates. Version **3.6** moves the application to .NET 11, refreshes the UI and logging stack, and fixes reopening the log window. Version **3.6.1** adds native installers: Windows setup, Linux deb/rpm/AppImage/tar.gz, and a macOS disk image; **3.6.2** adds Linux software-center AppStream metadata.
 
 ![Main Window](screenshot.png)
 
@@ -41,6 +41,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 ## What's New in 3.6
 
 - **Native packages everywhere** — Windows ships a per-user Inno Setup installer next to the portable zip, Linux ships `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` for x64 and ARM64, and macOS ships a `.dmg` with a `FindRomCover.app` bundle.
+- **Linux software-center metadata** — the `.deb`, `.rpm`, and AppImage include AppStream metadata (`findromcover.appdata.xml`) so GNOME Software and KDE Discover show the proper name, summary, screenshot, license, and release notes.
 - **Log window reopens reliably** — the *Show/Hide Log Window* menu item no longer throws `Cannot re-show a closed window`; the log window is recreated on demand instead of reusing a closed instance.
 - **.NET 11 stack** — targets .NET 11 with C# 15 and updates Avalonia 12.2.1, MessagePack 4.0.0, Magick.NET 15.1.2, Microsoft.Data.Sqlite/DI 11.0.1, and Serilog 4.4.2 / Sinks.File 8.0.0. Released bundles now require the .NET 11 runtime.
 
@@ -57,7 +58,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 
 - **Documentation site**: [purelogiccode.github.io/FindRomCover](https://purelogiccode.github.io/FindRomCover/)
 - **Wiki**: [github.com/purelogiccode/FindRomCover/wiki](https://github.com/purelogiccode/FindRomCover/wiki)
-- **What's New in 3.6.1**: [WhatsNew.md](WhatsNew.md)
+- **What's New in 3.6.2**: [WhatsNew.md](WhatsNew.md)
 - **Source**: [`docs/`](docs/) — built with MkDocs Material and synced to the wiki by CI
 - **Recommended AI models**: [RecommendedModels.md](RecommendedModels.md)
 

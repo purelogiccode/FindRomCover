@@ -2,6 +2,20 @@
 
 Complete version history for FindRomCover. Download links for each release are available on the [Releases](https://github.com/purelogiccode/FindRomCover/releases) page.
 
+## 3.6.2 — 2026-12-09
+
+Small packaging update for Linux software centers.
+
+### Installers & Packages
+
+- **AppStream metadata** — the Linux `.deb`, `.rpm`, and AppImage packages now install `findromcover.appdata.xml`. GNOME Software and KDE Discover can show the application name, summary, description, screenshot, license, and release information instead of treating it as an unknown package.
+- **Packaging-only change** — the application binaries and behavior are identical to 3.6.1.
+
+### Under the Hood
+
+- The metadata is generated from `installer/linux/findromcover.appdata.xml.in` with the release version and date, and is installed to `/usr/share/metainfo/findromcover.appdata.xml` by both nfpm and the AppImage layout.
+- Version bumped to **3.6.2**.
+
 ## 3.6.1 — 2026-12-09
 
 Changes how FindRomCover is delivered: every platform now has a native installer or package format in addition to the portable builds.

@@ -36,6 +36,8 @@ contents:
     dst: /opt/findromcover/WhatsNew.md
   - src: @REPO_ROOT@/installer/linux/findromcover.desktop
     dst: /usr/share/applications/findromcover.desktop
+  - src: @APPDATA@
+    dst: /usr/share/metainfo/findromcover.appdata.xml
   - src: @REPO_ROOT@/FindRomCover/icon/icon.png
     dst: /usr/share/icons/hicolor/256x256/apps/findromcover.png
   - src: /opt/findromcover/FindRomCover
