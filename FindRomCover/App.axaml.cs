@@ -35,6 +35,7 @@ public class App : Application
     });
 
     private static WeakReference<MainWindow>? _mainWindow;
+    private static bool _isShuttingDown;
 
     /// <summary>
     ///     Gets the application service provider, or <see langword="null"/> before startup completes.
@@ -56,9 +57,33 @@ public class App : Application
     }
 
     /// <summary>
-    ///     Gets the debug/log window created during startup, or <see langword="null"/> when it is closed.
+    ///     Gets the debug/log window, or <see langword="null"/> before it is created or after it was closed.
     /// </summary>
     public static DebugWindow? LogWindow { get; private set; }
+
+    /// <summary>
+    ///     Returns the debug/log window, creating a fresh instance when the previous one is gone.
+    ///     Avalonia cannot re-show a closed window, so a closed instance must never be reused.
+    /// </summary>
+    /// <returns>
+    ///     The window to show, or <see langword="null"/> while the application is shutting down.
+    /// </returns>
+    internal static DebugWindow? GetOrCreateLogWindow()
+    {
+        if (_isShuttingDown) return null;
+
+        if (LogWindow != null) return LogWindow;
+
+        var window = new DebugWindow();
+        window.Closed += (_, _) =>
+        {
+            // Drop the stale reference so the next toggle creates a usable window
+            // instead of calling Show() on the closed one.
+            if (ReferenceEquals(LogWindow, window)) LogWindow = null;
+        };
+        LogWindow = window;
+        return window;
+    }
 
     /// <summary>
     ///     Gets the image folder passed on the command line, or <see langword="null"/> when none was given.
@@ -107,7 +132,9 @@ public class App : Application
 
                 ParseStartupArguments(desktop.Args ?? []);
 
-                LogWindow = new DebugWindow();
+                // Create the log window up front so it is ready before the first menu click;
+                // the toggle creates a new one if this instance is ever closed.
+                _ = GetOrCreateLogWindow();
 
                 var settings = SettingsManager;
 
@@ -295,6 +322,10 @@ public class App : Application
 
     private static void OnDesktopExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
     {
+        // Stop the log window from being recreated by a queued menu click while the
+        // application is tearing down.
+        _isShuttingDown = true;
+
         try
         {
             if (AudioService is IDisposable disposableAudioService) disposableAudioService.Dispose();

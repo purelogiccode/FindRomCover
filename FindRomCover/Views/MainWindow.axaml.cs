@@ -46,6 +46,7 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged, IDispos
     private Task? _findSimilarTask;
     private ImageFolderWatcher? _imageFolderWatcher;
     private bool _isExiting;
+    private DebugWindow? _observedLogWindow;
     private bool _windowSettingsPersisted;
     private WindowState _lastNonMinimizedState = WindowState.Normal;
     private IDisposable? _folderTextDebounce;
@@ -77,8 +78,7 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged, IDispos
 
         // Keep the "Log Window" checkmark in sync when the log window is closed with X
         // (it hides instead of closing, so the menu item would stay checked).
-        if (App.LogWindow != null)
-            App.LogWindow.Hidden += () => ToggleDebugWindow.IsChecked = false;
+        ObserveLogWindow(App.LogWindow);
 
         CheckForMissingImagesCommand = new DelegateCommand(
             _ => ExecuteCheckForMissingImagesCommand(),
@@ -371,6 +371,12 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged, IDispos
 
         _disposed = true;
         Settings.PropertyChanged -= AppSettingsManagerPropertyChangedAsync;
+
+        if (_observedLogWindow != null)
+        {
+            _observedLogWindow.Hidden -= OnLogWindowHidden;
+            _observedLogWindow = null;
+        }
 
         _folderTextDebounce?.Dispose();
         _folderTextDebounce = null;
@@ -936,24 +942,48 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged, IDispos
     {
         try
         {
-            if (App.LogWindow == null) return;
+            // A closed window cannot be shown again; GetOrCreateLogWindow returns the
+            // existing instance or creates a fresh one when the old one was closed.
+            var logWindow = App.GetOrCreateLogWindow();
+            if (logWindow == null) return;
 
-            var shouldShow = !App.LogWindow.IsVisible;
+            ObserveLogWindow(logWindow);
+
+            var shouldShow = !logWindow.IsVisible;
             ToggleDebugWindow.IsChecked = shouldShow;
             if (shouldShow)
             {
-                App.LogWindow.Show();
-                App.LogWindow.RefreshLog();
+                logWindow.Show();
+                logWindow.RefreshLog();
             }
             else
             {
-                App.LogWindow.Hide();
+                logWindow.Hide();
             }
         }
         catch (Exception ex)
         {
             LogService.Error(ex, "Error in ToggleDebugWindow_Click");
         }
+    }
+
+    /// <summary>
+    ///     Subscribes to the log window's <see cref="DebugWindow.Hidden"/> event exactly once
+    ///     per window instance so the menu checkmark follows the window state.
+    /// </summary>
+    private void ObserveLogWindow(DebugWindow? logWindow)
+    {
+        if (logWindow == null || ReferenceEquals(_observedLogWindow, logWindow)) return;
+
+        if (_observedLogWindow != null) _observedLogWindow.Hidden -= OnLogWindowHidden;
+
+        _observedLogWindow = logWindow;
+        logWindow.Hidden += OnLogWindowHidden;
+    }
+
+    private void OnLogWindowHidden()
+    {
+        ToggleDebugWindow.IsChecked = false;
     }
 
     private void ToggleMameDescriptions_Click(object? sender, RoutedEventArgs e)
