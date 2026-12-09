@@ -1,3 +1,40 @@
+# FindRomCover 3.6.0 - What's New
+
+This release moves FindRomCover to .NET 11 (C# 15) and refreshes the UI, data, and
+logging dependencies. It also fixes the log window so it can always be reopened.
+
+## Fixes & Improvements
+
+- **The log window reopens reliably** - after the Application Log window was closed, the *Show/Hide Log Window* menu item threw `InvalidOperationException: Cannot re-show a closed window`. The application now discards the closed window, creates a fresh one on demand, and keeps the menu checkmark in sync. A window is never recreated while the application is shutting down.
+
+## Platform & Dependencies
+
+- **.NET 11** - the application and test projects target `net11.0` / `net11.0-windows` with C# 15. Released bundles remain framework-dependent and now require the [.NET 11.0 runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
+- **Avalonia 12.2.1** - Avalonia, Avalonia.Desktop, Avalonia.Fonts.Inter, and Avalonia.Themes.Fluent updated, with Avalonia.Controls.WebView 12.1.2.
+- **Data, services, and logging** - Microsoft.Data.Sqlite 11.0.1, Microsoft.Extensions.DependencyInjection 11.0.1, MessagePack 4.0.0, Magick.NET 15.1.2 (ImageMagick 7.1.2-36 security fixes), Serilog 4.4.2, and Serilog.Sinks.File 8.0.0.
+- **Tooling** - analyzers and test tooling updated (Meziantou.Analyzer 3.0.346, Microsoft.CodeAnalysis.Analyzers 5.12.0, Microsoft.EntityFrameworkCore.Analyzers 11.0.1, Microsoft.NET.Test.Sdk 18.13.0, coverlet.collector 10.1.1, and xunit.runner.visualstudio 4.0.2). CI uses `actions/dependency-review-action` 5.0.1 and the documentation build uses `mkdocs-material>=9.8.2`.
+
+## Under the Hood
+
+- **991 passing tests** on .NET 11.
+- CI, CodeQL, and the release workflow now install the .NET 11 SDK, and the release bundle staging path follows `net11.0`.
+- Documentation updated for the .NET 11, C# 15, and Avalonia 12.2.1 stack.
+- Version bumped to **3.6.0**.
+
+## Download
+
+- `release_3.6.0_win-x64.zip` - Windows x64
+- `release_3.6.0_win-arm64.zip` - Windows ARM64
+- `release_3.6.0_linux-x64.zip` - Linux x64
+- `release_3.6.0_linux-arm64.zip` - Linux ARM64
+- `release_3.6.0_osx-arm64.zip` - macOS Apple Silicon
+
+> **Note:** there is no Intel-Mac build: Magick.NET 15 (the image conversion engine) no longer ships a macOS x64 native library.
+
+All builds are framework-dependent single-file executables and require the [.NET 11.0 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (the base runtime; the Windows Desktop Runtime is not required because the UI is Avalonia). Extract and run `FindRomCover.exe` on Windows or `FindRomCover` on Linux/macOS. Each archive also contains `LICENSE.txt`, `README.md`, and `WhatsNew.md`.
+
+---
+
 # FindRomCover 3.5.1 - What's New
 
 This is a maintenance release. Application behavior is unchanged apart from two

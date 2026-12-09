@@ -6,7 +6,7 @@ This page covers general problems on Windows, Linux, and macOS. For AI-specific 
 
 | Check | Action |
 |-------|--------|
-| .NET runtime | Install the [.NET 10.0 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (on Windows choose **.NET Desktop Runtime**) |
+| .NET runtime | Install the [.NET 11.0 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) (on Windows choose **.NET Desktop Runtime**) |
 | Log file | Read the rolling `app<yyyyMMdd>.log` in the per-user data folder for the exact failure |
 | Corrupt settings | Delete `Settings.dat` from the per-user data folder to reset to defaults |
 | Permissions | Screenshots are the only files written next to the executable; if saving them fails, move the application to a user-writable folder such as `~/apps/FindRomCover` or rely on the fallback to the per-user data folder. Logs and settings already live in the per-user data folder |

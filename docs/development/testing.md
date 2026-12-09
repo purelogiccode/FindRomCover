@@ -1,6 +1,6 @@
 # Testing
 
-FindRomCover ships with a comprehensive automated test suite. The test project targets `net10.0-windows` and is part of continuous integration on Windows.
+FindRomCover ships with a comprehensive automated test suite. The test project targets `net11.0-windows` and is part of continuous integration on Windows.
 
 ## Frameworks
 

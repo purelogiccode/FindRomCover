@@ -6,8 +6,8 @@ This page describes how to build FindRomCover from source and produce release ar
 
 | Requirement | Notes |
 |-------------|-------|
-| Windows, Linux, or macOS | The application targets `net10.0` and uses Avalonia for the UI |
-| [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | Version pinned by `global.json` with `rollForward: latestMajor` |
+| Windows, Linux, or macOS | The application targets `net11.0` and uses Avalonia for the UI |
+| [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) | Version pinned by `global.json` with `rollForward: latestMajor` |
 | Visual Studio 2022+ or Rider | Optional; the CLI is sufficient |
 | Web engine (runtime only) | On Windows, the Microsoft Edge WebView2 Runtime; on Linux, WebKitGTK from your distribution; macOS uses the built-in WKWebView. Missing engines only disable the embedded web tabs |
 
@@ -43,7 +43,7 @@ See [Testing](testing.md) for details and the full test layout.
 
 ## Publish
 
-Published builds are framework-dependent. The output is written under `FindRomCover/bin/Release/net10.0/<rid>/publish`:
+Published builds are framework-dependent. The output is written under `FindRomCover/bin/Release/net11.0/<rid>/publish`:
 
 ```bash
 dotnet publish FindRomCover/FindRomCover.csproj -c Release -r win-x64 --self-contained false
@@ -53,7 +53,7 @@ dotnet publish FindRomCover/FindRomCover.csproj -c Release -r osx-arm64 --self-c
 
 Add `-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` to produce a single executable with the native libraries (Skia, HarfBuzz, Magick.NET, SQLite) embedded inside it. The .NET runtime itself is never bundled — releases stay framework-dependent. The archive also carries `mame.dat`, `audio/click.mp3`, and `FindRomCover.xml` next to the executable.
 
-Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.5.1_win-x64.zip`) to match the naming used on the Releases page.
+Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.6.0_win-x64.zip`) to match the naming used on the Releases page.
 
 ### Release bundles
 
@@ -65,17 +65,17 @@ Zip the contents as `release_<version>_<rid>.zip` (for example `release_3.5.1_wi
 
 Do not embed the .NET runtime, and do not delete existing archives in `FindRomCover/bin/Release`; historical bundles are kept there.
 
-> **Note:** Published builds are framework-dependent. Users need the [.NET 10.0 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) — the Windows Desktop Runtime is **not** required, because the UI is Avalonia rather than WPF.
+> **Note:** Published builds are framework-dependent. Users need the [.NET 11.0 Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) — the Windows Desktop Runtime is **not** required, because the UI is Avalonia rather than WPF.
 
 ## Project settings worth knowing
 
 | Setting | Value |
 |---------|-------|
-| Target framework | `net10.0` |
-| Language version | C# 14 |
+| Target framework | `net11.0` |
+| Language version | C# 15 |
 | Nullable | Enabled |
-| UI framework | Avalonia `12.1.5` |
-| Assembly/file version | `3.5.1` (kept in `FindRomCover.csproj`) |
+| UI framework | Avalonia `12.2.1` |
+| Assembly/file version | `3.6.0` (kept in `FindRomCover.csproj`) |
 | `mame.dat` | Copied to the output directory on every build |
 | `settings.dat` | Never copied to the output directory |
 
@@ -112,7 +112,7 @@ The script rewrites links for wiki page names and writes `_Sidebar.md` and `_Foo
 
 | Problem | Solution |
 |---------|----------|
-| `NETSDK1045` / SDK not found | Install the .NET 10 SDK; check `global.json` |
+| `NETSDK1045` / SDK not found | Install the .NET 11 SDK; check `global.json` |
 | Missing `mame.dat` at runtime | Rebuild; the file is copied automatically, or copy it manually |
 | Analyzer warnings fail the build | Fix the warnings; do not suppress them without a good reason |
 | Web tabs do not load | Install the WebView2 Runtime on Windows or WebKitGTK on Linux, then restart the application |

@@ -30,11 +30,12 @@ namespace FindRomCover.Views;
     Justification = "Properties are bound from XAML through reflection.")]
 public sealed partial class MainWindow : Window, INotifyPropertyChanged, IDisposable
 {
-    private static readonly HashSet<string> NonRomExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> NonRomExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         ".dummy", ".bat", ".url", ".lnk", ".exe", ".cmd", ".txt", ".nfo", ".xml", ".json", ".ini", ".cfg", ".log",
         ".dat"
-    };
+    ];
 
     private readonly SemaphoreSlim _findSimilarSemaphore = new(1, 1);
     private AiAssistService? _aiAssistService;

@@ -54,14 +54,15 @@ public class SettingsManager : INotifyPropertyChanged
 
     // --- Theme settings ---
 
-    private static readonly HashSet<string> ValidBaseThemes = new(StringComparer.OrdinalIgnoreCase) { "Light", "Dark" };
+    private static readonly HashSet<string> ValidBaseThemes = [with(StringComparer.OrdinalIgnoreCase), "Light", "Dark"];
 
-    private static readonly HashSet<string> ValidAccentColors = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> ValidAccentColors =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "Red", "Green", "Blue", "Orange", "Purple", "Pink", "Lime", "Emerald",
         "Teal", "Cyan", "Cobalt", "Indigo", "Violet", "Magenta", "Crimson",
         "Amber", "Yellow", "Brown", "Olive", "Steel", "Mauve", "Taupe", "Sienna"
-    };
+    ];
 
     private readonly Lock _ioLock = new();
     private bool _databaseUnavailable;

@@ -4,7 +4,7 @@ The repository contains the Avalonia application, the test project, documentatio
 
 ```text
 CSharp_FindRomCover/
-├── FindRomCover/                     # Avalonia application (net10.0)
+├── FindRomCover/                     # Avalonia application (net11.0)
 │   ├── ApiProvider/                  # Google Custom Search integration
 │   │   └── Google.cs
 │   ├── Assets/                       # Bundled resources
@@ -80,7 +80,7 @@ CSharp_FindRomCover/
 │   ├── ThemePalette.cs               # Theme and accent palette application
 │   ├── AssemblyInfo.cs               # InternalsVisibleTo FindRomCover.Tests
 │   └── mame.dat                      # MAME machine data (copied to the output)
-├── FindRomCover.Tests/               # xUnit test project (net10.0-windows)
+├── FindRomCover.Tests/               # xUnit test project (net11.0-windows)
 │   ├── ApiProvider/
 │   ├── Managers/
 │   ├── Models/
@@ -140,7 +140,7 @@ CSharp_FindRomCover/
 ## Conventions
 
 - **One top-level type per file** — a project convention that keeps navigation predictable; it is not enforced by an analyzer rule.
-- **Nullable enabled**, implicit usings, C# 14.
+- **Nullable enabled**, implicit usings, C# 15.
 - **Analyzers**: Meziantou, Roslynator, Microsoft.CodeAnalysis — warnings are treated seriously; the CI build is expected to be warning-free. A few Meziantou rules are intentionally disabled in `.editorconfig` (`MA0004`, `MA0015`, `MA0016`, `MA0046`, `MA0051`).
 - **No comments** in code unless they add real value; names and structure should carry the intent.
 - **Async methods end with `Async`**; public and internal members carry XML documentation (the project generates a documentation file).

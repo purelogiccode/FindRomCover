@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)](https://github.com/purelogiccode/FindRomCover/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/purelogiccode/FindRomCover/blob/master/LICENSE.txt)
 
-FindRomCover is a cross-platform desktop application (Avalonia 12 on .NET 10) that scans your ROM folder, detects games that do not have a cover image yet, and helps you find and save the right artwork — from your own image collection, from Google or Bing image search, from the Google Custom Search API, or with the help of a vision-capable AI model. It runs on Windows 10+, Linux, and macOS.
+FindRomCover is a cross-platform desktop application (Avalonia 12 on .NET 11) that scans your ROM folder, detects games that do not have a cover image yet, and helps you find and save the right artwork — from your own image collection, from Google or Bing image search, from the Google Custom Search API, or with the help of a vision-capable AI model. It runs on Windows 10+, Linux, and macOS.
 
 ![FindRomCover main window](assets/images/screenshot.png)
 
@@ -56,9 +56,9 @@ FindRomCover is a cross-platform desktop application (Avalonia 12 on .NET 10) th
 
 | Platform | Requirements |
 |----------|--------------|
-| **Windows 10 or later** (x64 or ARM64) | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); Microsoft Edge WebView2 Runtime for the embedded web search tabs (pre-installed on most Windows 10/11 systems) |
-| **Linux** | A modern 64-bit desktop distribution; [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0); WebKitGTK for the embedded web search tabs |
-| **macOS 11 or later** | [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0); WKWebView is part of macOS |
+| **Windows 10 or later** (x64 or ARM64) | [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0); Microsoft Edge WebView2 Runtime for the embedded web search tabs (pre-installed on most Windows 10/11 systems) |
+| **Linux** | A modern 64-bit desktop distribution; [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0); WebKitGTK for the embedded web search tabs |
+| **macOS 11 or later** | [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0); WKWebView is part of macOS |
 
 If the embedded web view runtime is not available, FindRomCover explains the problem in a dialog, offers to open the download page, and opens the search in your system browser instead.
 

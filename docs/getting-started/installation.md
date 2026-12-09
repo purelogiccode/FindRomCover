@@ -6,11 +6,11 @@ FindRomCover is distributed as a framework-dependent cross-platform desktop appl
 
 | Platform | Requirement | Details |
 |----------|-------------|---------|
-| **Windows 10 or later** | .NET runtime | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) — choose **.NET Desktop Runtime** |
+| **Windows 10 or later** | .NET runtime | [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) — choose **.NET Desktop Runtime** |
 | **Windows 10 or later** | Embedded web search | Microsoft Edge WebView2 Runtime — pre-installed on most Windows 10/11 systems; if missing, the app offers the download page and falls back to the system browser |
-| **Linux** | .NET runtime | [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| **Linux** | .NET runtime | [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) |
 | **Linux** | Embedded web search | WebKitGTK; if it is missing, the app offers the download page and falls back to the system browser |
-| **macOS 11 or later** | .NET runtime | [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| **macOS 11 or later** | .NET runtime | [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) |
 | **macOS 11 or later** | Embedded web search | WKWebView, which is part of macOS |
 | All platforms | Google API (optional) | A Google Cloud API key with the **Custom Search JSON API** enabled |
 | All platforms | AI Vision Assist (optional) | An API key for your chosen provider, or a local OpenAI-compatible server such as Ollama or LM Studio |
@@ -99,8 +99,8 @@ dotnet build
 
 | Symptom | Solution |
 |---------|----------|
-| ".NET runtime not found" on Windows | Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and start the app again |
-| ".NET runtime not found" on Linux or macOS | Install the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) and start the app again |
+| ".NET runtime not found" on Windows | Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) and start the app again |
+| ".NET runtime not found" on Linux or macOS | Install the [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) and start the app again |
 | Windows SmartScreen warning | The builds are unsigned; choose **More info** and **Run anyway** if you trust the download |
 | "The embedded WebView2 Runtime is not available" (Windows) | Follow the in-app prompt to open the Microsoft download page, install the runtime, then restart FindRomCover. Until then, web searches open in your system browser |
 | "The embedded WebKitGTK is not available" (Linux) | Install WebKitGTK from your distribution, or let the app open the WebKitGTK download page. Until then, web searches open in your system browser |

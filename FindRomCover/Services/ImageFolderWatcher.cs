@@ -8,11 +8,12 @@ namespace FindRomCover.Services;
 /// </summary>
 public sealed class ImageFolderWatcher : IDisposable
 {
-    private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> SupportedExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         ".png", ".apng", ".jpg", ".jpeg", ".jfif", ".jpe", ".bmp", ".gif", ".webp", ".tiff", ".tif",
         ".avif", ".heic", ".heif", ".ico", ".svg", ".jxl", ".jp2"
-    };
+    ];
 
     private readonly CancellationTokenSource _disposeCts = new();
     private readonly SemaphoreSlim _processingLock = new(1, 1);

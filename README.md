@@ -21,7 +21,7 @@
 [![Repo size](https://img.shields.io/github/repo-size/purelogiccode/FindRomCover)](https://github.com/purelogiccode/FindRomCover)
 [![Code size](https://img.shields.io/github/languages/code-size/purelogiccode/FindRomCover)](https://github.com/purelogiccode/FindRomCover)
 [![Top language](https://img.shields.io/github/languages/top/purelogiccode/FindRomCover)](https://github.com/purelogiccode/FindRomCover)
-[![C# 14](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![C# 15](https://img.shields.io/badge/C%23-15-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![UI: Avalonia 12](https://img.shields.io/badge/UI-Avalonia%2012-8B44AC)](https://avaloniaui.net)
 [![Tests](https://img.shields.io/badge/tests-991%20passing-brightgreen)](https://github.com/purelogiccode/FindRomCover/actions/workflows/ci.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/purelogiccode/FindRomCover/blob/master/docs/development/contributing.md)
@@ -32,11 +32,16 @@
 # FindRomCover
 
 A powerful cross-platform desktop application (Windows, Linux, and macOS) designed to help you automatically find and download missing cover art for your retro gaming ROM collection.
-It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates.
+It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates. Version **3.6** moves the application to .NET 11, refreshes the UI and logging stack, and fixes reopening the log window.
 
 ![Main Window](screenshot.png)
 
 ![Main Window](screenshot2.png)
+
+## What's New in 3.6
+
+- **Log window reopens reliably** — the *Show/Hide Log Window* menu item no longer throws `Cannot re-show a closed window`; the log window is recreated on demand instead of reusing a closed instance.
+- **.NET 11 stack** — targets .NET 11 with C# 15 and updates Avalonia 12.2.1, MessagePack 4.0.0, Magick.NET 15.1.2, Microsoft.Data.Sqlite/DI 11.0.1, and Serilog 4.4.2 / Sinks.File 8.0.0. Released bundles now require the .NET 11 runtime.
 
 ## What's New in 3.5
 
@@ -51,7 +56,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 
 - **Documentation site**: [purelogiccode.github.io/FindRomCover](https://purelogiccode.github.io/FindRomCover/)
 - **Wiki**: [github.com/purelogiccode/FindRomCover/wiki](https://github.com/purelogiccode/FindRomCover/wiki)
-- **What's New in 3.5.1**: [WhatsNew.md](WhatsNew.md)
+- **What's New in 3.6.0**: [WhatsNew.md](WhatsNew.md)
 - **Source**: [`docs/`](docs/) — built with MkDocs Material and synced to the wiki by CI
 - **Recommended AI models**: [RecommendedModels.md](RecommendedModels.md)
 
@@ -95,7 +100,7 @@ You can add or remove supported extensions through the `Settings > Edit Supporte
 ### Prerequisites
 
 - Windows 10 or later, a mainstream Linux distribution, or macOS 11 or later (x64 and ARM64 on Windows and Linux; Apple Silicon on macOS)
-- **.NET 10.0 Runtime**: The released builds are framework-dependent. If it is not already installed, download it from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0) (the base runtime; the Windows Desktop Runtime is not required because the UI is Avalonia).
+- **.NET 11.0 Runtime**: The released builds are framework-dependent. If it is not already installed, download it from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/11.0) (the base runtime; the Windows Desktop Runtime is not required because the UI is Avalonia).
 - **Native web view runtime**: Essential for Bing and Google Web Image Search — Microsoft Edge WebView2 on Windows (pre-installed on most systems), WebKitGTK on Linux, WKWebView on macOS (part of the OS). If missing, the application prompts you with a download link and falls back to the system browser.
 - (Optional) Valid API key for Google Custom Search API if you choose to use that search method.
 
@@ -111,7 +116,7 @@ You can add or remove supported extensions through the `Settings > Edit Supporte
     | `release_<version>_linux-arm64.zip` | Linux ARM64 |
     | `release_<version>_osx-arm64.zip` | macOS Apple Silicon |
 
-    Each archive contains a single `FindRomCover` executable with the native libraries embedded (the .NET 10 runtime is required and **not** bundled), plus `LICENSE.txt`, `README.md`, and `WhatsNew.md`. There is no Intel-Mac build because Magick.NET 15 no longer ships a macOS x64 native library.
+    Each archive contains a single `FindRomCover` executable with the native libraries embedded (the .NET 11 runtime is required and **not** bundled), plus `LICENSE.txt`, `README.md`, and `WhatsNew.md`. There is no Intel-Mac build because Magick.NET 15 no longer ships a macOS x64 native library.
 2. **Extract** the archive to a folder of your choice.
 3. **Run** `FindRomCover.exe` on Windows, or the `FindRomCover` executable on Linux/macOS (you may need `chmod +x FindRomCover` first).
 4. **Configure API keys** (if using Google API search, see Setup section below).
@@ -343,7 +348,7 @@ dotnet test
 ## Building from Source
 
 ### Prerequisites
-- .NET 10.0 SDK
+- .NET 11.0 SDK
 - Visual Studio 2022 or later (recommended)
 
 ### Build Steps

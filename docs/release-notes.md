@@ -2,6 +2,28 @@
 
 Complete version history for FindRomCover. Download links for each release are available on the [Releases](https://github.com/purelogiccode/FindRomCover/releases) page.
 
+## 3.6.0 — 2026-12-09
+
+Moves the application to .NET 11 (C# 15), refreshes the UI, data, and logging dependencies, and fixes reopening the log window.
+
+### Fixes & Improvements
+
+- **The log window reopens reliably** — after the Application Log window was closed, the *Show/Hide Log Window* menu item threw `InvalidOperationException: Cannot re-show a closed window`. The application now discards the closed window, creates a fresh one on demand, and keeps the menu checkmark in sync. A window is never recreated while the application is shutting down.
+
+### Platform & Dependencies
+
+- **.NET 11** — the application and test projects target `net11.0` / `net11.0-windows` with C# 15. Released bundles remain framework-dependent and now require the [.NET 11.0 runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
+- **Avalonia 12.2.1** — Avalonia, Avalonia.Desktop, Avalonia.Fonts.Inter, and Avalonia.Themes.Fluent updated, with Avalonia.Controls.WebView 12.1.2.
+- **Data, services, and logging** — Microsoft.Data.Sqlite 11.0.1, Microsoft.Extensions.DependencyInjection 11.0.1, MessagePack 4.0.0, Magick.NET 15.1.2 (ImageMagick 7.1.2-36 security fixes), Serilog 4.4.2, and Serilog.Sinks.File 8.0.0.
+- **Tooling** — analyzers and test tooling updated (Meziantou.Analyzer 3.0.346, Microsoft.CodeAnalysis.Analyzers 5.12.0, Microsoft.EntityFrameworkCore.Analyzers 11.0.1, Microsoft.NET.Test.Sdk 18.13.0, coverlet.collector 10.1.1, and xunit.runner.visualstudio 4.0.2). CI uses `actions/dependency-review-action` 5.0.1 and the documentation build uses `mkdocs-material>=9.8.2`.
+
+### Under the Hood
+
+- **991 passing tests** on .NET 11.
+- CI, CodeQL, and the release workflow now install the .NET 11 SDK, and the release bundle staging path follows `net11.0`.
+- Documentation updated for the .NET 11, C# 15, and Avalonia 12.2.1 stack.
+- Version bumped to **3.6.0**.
+
 ## 3.5.1 — 2026-11-09
 
 Maintenance release. Application behavior is unchanged apart from two diagnostics fixes and dependency updates.

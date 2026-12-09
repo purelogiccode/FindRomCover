@@ -18,14 +18,14 @@ FindRomCover uses GitHub Actions for continuous integration, code scanning, docu
 | Step | Detail |
 |------|--------|
 | Runner | `windows-latest` |
-| SDK | .NET `10.0.x` |
+| SDK | .NET `11.0.x` |
 | Cache | NuGet packages, keyed by the project files |
 | Restore | `dotnet restore CSharp_FindRomCover.sln` |
 | Build | `dotnet build --configuration Release --no-restore -warnaserror` |
 | Test | `dotnet test --configuration Release --no-build` with Cobertura coverage and TRX results |
 | Artifacts | `test-results` (TRX + `coverage.cobertura.xml`, kept for 14 days) |
 
-The test project targets `net10.0-windows`, so the suite always runs on Windows even though the application itself is cross-platform.
+The test project targets `net11.0-windows`, so the suite always runs on Windows even though the application itself is cross-platform.
 
 The build treats warnings as errors. This enforces the warning-free policy for the Meziantou, Roslynator, and Microsoft.CodeAnalysis analyzers configured in the projects.
 
@@ -33,7 +33,7 @@ Coverage is summarized in the workflow run page and uploaded as an artifact. It 
 
 ### Cross-platform build job
 
-The application is cross-platform, so a matrix job builds `FindRomCover/FindRomCover.csproj` on `ubuntu-latest` and `macos-latest` with the same Release configuration and warning-as-error setting. This catches platform-specific compile errors before the release workflow publishes bundles on those runners. The test project is excluded because it targets `net10.0-windows`.
+The application is cross-platform, so a matrix job builds `FindRomCover/FindRomCover.csproj` on `ubuntu-latest` and `macos-latest` with the same Release configuration and warning-as-error setting. This catches platform-specific compile errors before the release workflow publishes bundles on those runners. The test project is excluded because it targets `net11.0-windows`.
 
 ### Formatting and analyzers job
 
@@ -77,7 +77,7 @@ Concurrency is configured with `cancel-in-progress`, so a new push cancels an in
 
 `codeql.yml` scans the C# sources on pushes to `master`, pull requests, a weekly schedule (Mondays at 03:17 UTC), and manual dispatch.
 
-1. Installs the .NET 10 SDK.
+1. Installs the .NET 11 SDK.
 2. Initializes CodeQL with `build-mode: manual`.
 3. Restores and builds the solution in Release so the extractor sees the compiled code.
 4. Uploads the results as the `/language:csharp` analysis category.
@@ -142,7 +142,7 @@ Then copy the contents of `wiki-out` into a clone of the wiki repository and pus
 
 ## Release process
 
-Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.5.1`) is pushed.
+Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.6.0`) is pushed.
 
 ### Before tagging
 
@@ -152,8 +152,8 @@ Releases are produced by `release.yml`, which runs when a tag named `release_*` 
 4. Create and push the tag:
 
    ```bash
-   git tag release_3.5.1
-   git push origin release_3.5.1
+   git tag release_3.6.0
+   git push origin release_3.6.0
    ```
 
 ### Release workflow jobs
@@ -208,7 +208,7 @@ The status-check ruleset has an administrator bypass so direct pushes keep worki
 
 ## Versioning
 
-Versions follow a `major.minor.patch` scheme. Tags use the `release_` prefix (for example `release_3.5.1`). The application version lives in the project file, and the documentation release notes mirror the GitHub releases. `release.yml` refuses to publish a tag that does not match the project files.
+Versions follow a `major.minor.patch` scheme. Tags use the `release_` prefix (for example `release_3.6.0`). The application version lives in the project file, and the documentation release notes mirror the GitHub releases. `release.yml` refuses to publish a tag that does not match the project files.
 
 ## Related pages
 

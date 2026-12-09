@@ -12,12 +12,13 @@ internal static partial class SearchQueryHelper
     // e.g., (USA), (Europe), (Japan), (Brazil), (En,Ja), [!], (Rev A), (v1.1), (Unl), (Mega Drive 4)
     private static readonly Regex TagPattern = MyRegex();
 
-    private static readonly HashSet<string> ReservedDeviceNames = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> ReservedDeviceNames =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "CON", "PRN", "AUX", "NUL",
         "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
-    };
+    ];
 
     /// <summary>
     ///     Removes region/version tags in parentheses, brackets and braces from a file name.
