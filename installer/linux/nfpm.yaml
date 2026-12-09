@@ -38,6 +38,8 @@ contents:
     dst: /usr/share/applications/com.purelogiccode.FindRomCover.desktop
   - src: @APPDATA@
     dst: /usr/share/metainfo/com.purelogiccode.FindRomCover.appdata.xml
+    file_info:
+      mode: 0644
   - src: @REPO_ROOT@/FindRomCover/icon/icon.png
     dst: /usr/share/icons/hicolor/256x256/apps/findromcover.png
   - src: /opt/findromcover/FindRomCover
