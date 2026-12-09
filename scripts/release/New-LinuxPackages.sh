@@ -69,6 +69,9 @@ APPRUN
 
 chmod +x "$app_dir/AppRun" "$app_dir/usr/bin/FindRomCover"
 
+# appimagetool refuses AppDirs that are not world-readable (mktemp creates 0700).
+chmod -R a+rX "$app_dir"
+
 # CI runners do not provide FUSE; extract-and-run keeps appimagetool usable.
 APPIMAGE_EXTRACT_AND_RUN=1 "$appimagetool" "$app_dir" \
     "$out_dir/release_${version}_${rid}.AppImage"
