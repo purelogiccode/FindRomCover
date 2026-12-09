@@ -492,7 +492,7 @@ public static class SimilarityCalculator
     internal static HashSet<string> GetNgrams(string input, int n)
     {
         if (string.IsNullOrEmpty(input) || n <= 0)
-            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return [with(StringComparer.OrdinalIgnoreCase)];
 
         var ngrams = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 

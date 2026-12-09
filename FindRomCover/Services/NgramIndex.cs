@@ -36,7 +36,7 @@ public class NgramIndex
                 var trigram = padded.Substring(i, N);
                 if (!_trigramToFiles.TryGetValue(trigram, out var files))
                 {
-                    files = new HashSet<string>(AppConstants.FilePathComparer);
+                    files = [with(AppConstants.FilePathComparer)];
                     _trigramToFiles[trigram] = files;
                 }
 

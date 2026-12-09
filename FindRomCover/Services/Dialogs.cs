@@ -207,8 +207,8 @@ public static class Dialogs
 
             var grid = new Grid
             {
-                RowDefinitions = new RowDefinitions("*"),
-                ColumnDefinitions = new ColumnDefinitions("Auto,*")
+                RowDefinitions = [with("*")],
+                ColumnDefinitions = [with("Auto,*")]
             };
             Grid.SetColumn(iconText, 0);
             Grid.SetColumn(messageText, 1);
