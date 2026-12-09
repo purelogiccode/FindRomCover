@@ -51,13 +51,23 @@ actionlint .github/workflows/*.yml   # when actionlint is available
 
 All tests must pass and the build must be warning-free.
 
-### 3. Build local release bundles
+### 3. Build local release packages
 
-Build the same five framework-dependent single-file archives that `release.yml` publishes:
+Build the same framework-dependent packages that `release.yml` publishes. The workflow also supports a dry run that builds every package without creating a release:
 
-`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`.
+```powershell
+gh workflow run release.yml -f tag=release_<version>
+```
 
-For each RID:
+The package matrix is:
+
+| Target | Artifacts |
+|--------|-----------|
+| `win-x64`, `win-arm64` | `release_<version>_<rid>.zip` and `release_<version>_<rid>_setup.exe` (Inno Setup) |
+| `linux-x64`, `linux-arm64` | `release_<version>_<rid>.tar.gz`, `.deb`, `.rpm` (nfpm) and `.AppImage` (appimagetool) |
+| `osx-arm64` | `release_<version>_osx-arm64.dmg` (contains `FindRomCover.app`) |
+
+For each RID, publish first:
 
 ```powershell
 dotnet publish FindRomCover/FindRomCover.csproj -c Release -r <rid> `
@@ -69,14 +79,14 @@ dotnet publish FindRomCover/FindRomCover.csproj -c Release -r <rid> `
   -o "bundle-stage/<version>/<rid>/publish"
 ```
 
-Then stage and archive:
+Then stage and package:
 
-1. Copy the publish output into `bundle-stage/<version>/<rid>/bundle`.
-2. Copy `LICENSE.txt`, `README.md`, and `WhatsNew.md` into that staging folder.
-3. Remove any `*.pdb` files.
-4. Create `FindRomCover/bin/Release/release_<version>_<rid>.zip` from the staged contents.
-5. **Do not delete existing files in `FindRomCover/bin/Release`.** Historical bundles are kept there; only create or refresh the current version's archives.
-6. Do not embed the .NET runtime; the bundles stay framework-dependent. Keep the `release_<version>_<rid>.zip` naming because the release page and update flow depend on the tag/asset convention.
+1. Run `scripts/release/Stage-Bundle.ps1` to copy the publish output into `bundle-stage/<version>/<rid>` together with `LICENSE.txt`, `README.md`, and `WhatsNew.md`, removing `*.pdb`.
+2. **Windows** - create the zip with `Compress-Archive` and compile `installer/windows/FindRomCover.iss` with Inno Setup 6 (`ISCC.exe` with the `/DMyVersion`, `/DMyRid`, `/DMyArch`, `/DMySource`, `/DMyOutput`, and `/DMyIcon` defines).
+3. **Linux** - run `scripts/release/New-LinuxPackages.sh` on the target architecture (it needs nfpm and appimagetool; the workflow downloads nfpm 2.49.0 and appimagetool for the runner architecture).
+4. **macOS** - run `scripts/release/New-MacDmg.sh`; it builds the `.app` bundle, generates the `.icns`, and creates the `.dmg` with `hdiutil`.
+5. Create the artifacts in `FindRomCover/bin/Release`. **Do not delete existing files there.** Historical packages are kept; only create or refresh the current version's artifacts.
+6. Do not embed the .NET runtime; every package stays framework-dependent. Keep the `release_<version>_<rid>` naming because the release page and update flow depend on the tag convention.
 
 ### 4. Push and verify the branch
 
@@ -96,12 +106,12 @@ The `release.yml` workflow:
 
 1. validates the tag against `Version`, `AssemblyVersion`, and `FileVersion` in both project files;
 2. builds and tests the tagged commit with warnings as errors;
-3. builds the five native-runner bundles;
-4. creates the GitHub release with the tag's `WhatsNew.md` section as the body and the archives attached.
+3. builds the native-runner packages (Windows zip + installer, Linux tar.gz/deb/rpm/AppImage, macOS dmg);
+4. creates the GitHub release with the tag's `WhatsNew.md` section as the body and all packages attached.
 
 Wait for the workflow to pass, then verify:
 
-- the release exists, is published, and has all five assets;
+- the release exists, is published, and has all 13 assets;
 - the release body is the `# FindRomCover <version> - What's New` section, including the download list;
 - the Pages site and wiki still resolve after the release.
 

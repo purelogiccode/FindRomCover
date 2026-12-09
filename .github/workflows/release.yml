@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'release_*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to validate and package (manual runs do not create a release)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -29,7 +35,7 @@ jobs:
         id: version
         shell: pwsh
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           $tag = $env:TAG
           $version = $tag -replace '^release_', ''
@@ -91,25 +97,19 @@ jobs:
       - name: Test
         run: dotnet test CSharp_FindRomCover.sln --configuration Release --no-build --verbosity normal
 
-  build:
+  build-windows:
     name: Build ${{ matrix.rid }}
     needs: [ validate, test ]
+    runs-on: windows-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            rid: win-x64
-          - os: windows-latest
-            rid: win-arm64
-          - os: ubuntu-latest
-            rid: linux-x64
-          - os: ubuntu-latest
-            rid: linux-arm64
-          - os: macos-latest
-            rid: osx-arm64
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+          - rid: win-x64
+            arch: x64compatible
+          - rid: win-arm64
+            arch: arm64
 
     steps:
       - name: Checkout
@@ -134,65 +134,217 @@ jobs:
 
       - name: Stage bundle contents
         shell: pwsh
-        run: |
-          $publishDir = "FindRomCover/bin/Release/net11.0/${{ matrix.rid }}/publish"
-          if (-not (Test-Path -LiteralPath $publishDir)) {
-            throw "Publish folder not found: $publishDir"
-          }
-          $stageDir = "bundle-stage/${{ matrix.rid }}"
-          if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force }
-          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
-          Copy-Item -Path (Join-Path $publishDir '*') -Destination $stageDir -Recurse -Force
-          Copy-Item -LiteralPath 'LICENSE.txt' -Destination $stageDir -Force
-          Copy-Item -LiteralPath 'README.md' -Destination $stageDir -Force
-          Copy-Item -LiteralPath 'WhatsNew.md' -Destination $stageDir -Force
-          Get-ChildItem -Path $stageDir -Recurse -Include '*.pdb' -Force | Remove-Item -Force
-          Get-ChildItem -LiteralPath $stageDir -Force |
-            Format-Table Name, Length -AutoSize |
-            Out-String -Width 200 |
-            Write-Host
+        run: >
+          ./scripts/release/Stage-Bundle.ps1
+          -PublishDirectory 'FindRomCover/bin/Release/net11.0/${{ matrix.rid }}/publish'
+          -StageDirectory 'bundle-stage/${{ matrix.rid }}'
+          -RepositoryRoot (Get-Location).Path
 
-      - name: Create bundle archive
+      - name: Create zip archive
         shell: pwsh
         run: |
-          $tag = '${{ needs.validate.outputs.tag }}'
-          $zipName = "${tag}_${{ matrix.rid }}.zip"
-          $zipPath = Join-Path (Get-Location).Path $zipName
-          $stageDir = "bundle-stage/${{ matrix.rid }}"
+          $version = '${{ needs.validate.outputs.version }}'
+          $rid = '${{ matrix.rid }}'
+          $zipPath = Join-Path (Get-Location).Path "release_${version}_${rid}.zip"
           if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
-
-          if ($IsWindows) {
-            Compress-Archive -Path (Join-Path $stageDir '*') -DestinationPath $zipPath
-          }
-          else {
-            # The zip CLI preserves the executable bit, which Compress-Archive
-            # does not store on Unix runners.
-            & chmod +x (Join-Path $stageDir 'FindRomCover')
-            Push-Location $stageDir
-            try {
-              & zip -r -q $zipPath .
-              if ($LASTEXITCODE -ne 0) { throw "zip failed for $zipName" }
-            }
-            finally {
-              Pop-Location
-            }
-          }
-
+          Compress-Archive -Path (Join-Path "bundle-stage/$rid" '*') -DestinationPath $zipPath
           Get-Item -LiteralPath $zipPath |
             Format-Table Name, Length -AutoSize |
             Out-String -Width 200 |
             Write-Host
 
-      - name: Upload bundle artifact
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $candidates = @(
+            'C:\Program Files\Inno Setup 7\ISCC.exe',
+            'C:\Program Files (x86)\Inno Setup 7\ISCC.exe',
+            'C:\Program Files\Inno Setup 6\ISCC.exe',
+            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          )
+          $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'The Inno Setup compiler (ISCC.exe) was not found.' }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $version = '${{ needs.validate.outputs.version }}'
+          $rid = '${{ matrix.rid }}'
+          $source = (Resolve-Path (Join-Path 'bundle-stage' $rid)).Path
+          $icon = (Resolve-Path 'FindRomCover/icon/icon.ico').Path
+
+          & $env:ISCC `
+            "/DMyVersion=$version" `
+            "/DMyRid=$rid" `
+            "/DMyArch=${{ matrix.arch }}" `
+            "/DMySource=$source" `
+            "/DMyOutput=$((Get-Location).Path)" `
+            "/DMyIcon=$icon" `
+            'installer/windows/FindRomCover.iss'
+
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
+
+          Get-Item -LiteralPath (Join-Path (Get-Location).Path "release_${version}_${rid}_setup.exe") |
+            Format-Table Name, Length -AutoSize |
+            Out-String -Width 200 |
+            Write-Host
+
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
         with:
           name: bundle-${{ matrix.rid }}
-          path: ${{ needs.validate.outputs.tag }}_${{ matrix.rid }}.zip
+          path: |
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}.zip
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}_setup.exe
+          if-no-files-found: error
+
+  build-linux:
+    name: Build ${{ matrix.rid }}
+    needs: [ validate, test ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+            deb_arch: amd64
+            appimage_arch: x86_64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+            deb_arch: arm64
+            appimage_arch: aarch64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Publish framework-dependent single file
+        run: >
+          dotnet publish FindRomCover/FindRomCover.csproj --configuration Release
+          --runtime ${{ matrix.rid }} --self-contained false
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ needs.validate.outputs.version }}
+          -p:AssemblyVersion=${{ needs.validate.outputs.version }}
+          -p:FileVersion=${{ needs.validate.outputs.version }}
+
+      - name: Stage bundle contents
+        shell: pwsh
+        run: >
+          ./scripts/release/Stage-Bundle.ps1
+          -PublishDirectory 'FindRomCover/bin/Release/net11.0/${{ matrix.rid }}/publish'
+          -StageDirectory 'bundle-stage/${{ matrix.rid }}'
+          -RepositoryRoot (Get-Location).Path
+
+      - name: Install packaging tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "$(uname -m)" in
+            x86_64) nfpm_arch=x86_64 ;;
+            aarch64) nfpm_arch=arm64 ;;
+            *) echo "Unsupported runner architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+
+          curl -fsSL -o nfpm.tar.gz \
+            "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_${nfpm_arch}.tar.gz"
+          tar -xzf nfpm.tar.gz nfpm
+          chmod +x nfpm
+
+          curl -fsSL -o appimagetool.AppImage \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.appimage_arch }}.AppImage"
+          chmod +x appimagetool.AppImage
+
+      - name: Create Linux packages
+        shell: bash
+        run: |
+          bash scripts/release/New-LinuxPackages.sh \
+            "bundle-stage/${{ matrix.rid }}" \
+            "${{ needs.validate.outputs.version }}" \
+            "${{ matrix.rid }}" \
+            "${{ matrix.deb_arch }}" \
+            "$(pwd)/nfpm" \
+            "$(pwd)/appimagetool.AppImage"
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ matrix.rid }}
+          path: |
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}.tar.gz
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}.deb
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}.rpm
+            release_${{ needs.validate.outputs.version }}_${{ matrix.rid }}.AppImage
+          if-no-files-found: error
+
+  build-macos:
+    name: Build osx-arm64
+    needs: [ validate, test ]
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Publish framework-dependent single file
+        run: >
+          dotnet publish FindRomCover/FindRomCover.csproj --configuration Release
+          --runtime osx-arm64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ needs.validate.outputs.version }}
+          -p:AssemblyVersion=${{ needs.validate.outputs.version }}
+          -p:FileVersion=${{ needs.validate.outputs.version }}
+
+      - name: Stage bundle contents
+        shell: pwsh
+        run: >
+          ./scripts/release/Stage-Bundle.ps1
+          -PublishDirectory 'FindRomCover/bin/Release/net11.0/osx-arm64/publish'
+          -StageDirectory 'bundle-stage/osx-arm64'
+          -RepositoryRoot (Get-Location).Path
+
+      - name: Create disk image
+        shell: bash
+        run: |
+          bash scripts/release/New-MacDmg.sh \
+            "bundle-stage/osx-arm64" \
+            "${{ needs.validate.outputs.version }}"
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-osx-arm64
+          path: release_${{ needs.validate.outputs.version }}_osx-arm64.dmg
           if-no-files-found: error
 
   release:
     name: Create GitHub release
-    needs: [ validate, build ]
+    if: startsWith(github.ref, 'refs/tags/release_')
+    needs: [ validate, build-windows, build-linux, build-macos ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -202,9 +354,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ needs.validate.outputs.tag }}
 
-      - name: Download bundle artifacts
+      - name: Download release artifacts
         uses: actions/download-artifact@v8
         with:
           pattern: bundle-*
@@ -252,11 +404,19 @@ jobs:
               '',
               '## Download',
               '',
-              "- ``${tag}_win-x64.zip`` — Windows x64",
-              "- ``${tag}_win-arm64.zip`` — Windows ARM64",
-              "- ``${tag}_linux-x64.zip`` — Linux x64",
-              "- ``${tag}_linux-arm64.zip`` — Linux ARM64",
-              "- ``${tag}_osx-arm64.zip`` — macOS Apple Silicon"
+              "- ``release_${version}_win-x64.zip`` — Windows x64",
+              "- ``release_${version}_win-x64_setup.exe`` — Windows x64 installer",
+              "- ``release_${version}_win-arm64.zip`` — Windows ARM64",
+              "- ``release_${version}_win-arm64_setup.exe`` — Windows ARM64 installer",
+              "- ``release_${version}_linux-x64.tar.gz`` — Linux x64",
+              "- ``release_${version}_linux-x64.deb`` — Debian/Ubuntu x64",
+              "- ``release_${version}_linux-x64.rpm`` — Fedora/RHEL x64",
+              "- ``release_${version}_linux-x64.AppImage`` — Linux x64 AppImage",
+              "- ``release_${version}_linux-arm64.tar.gz`` — Linux ARM64",
+              "- ``release_${version}_linux-arm64.deb`` — Debian/Ubuntu ARM64",
+              "- ``release_${version}_linux-arm64.rpm`` — Fedora/RHEL ARM64",
+              "- ``release_${version}_linux-arm64.AppImage`` — Linux ARM64 AppImage",
+              "- ``release_${version}_osx-arm64.dmg`` — macOS Apple Silicon"
             ) -join [Environment]::NewLine
           }
           else {
@@ -275,4 +435,4 @@ jobs:
           gh release create '${{ needs.validate.outputs.tag }}' \
             --title '${{ needs.validate.outputs.tag }}' \
             --notes-file NOTES.md \
-            assets/*.zip
+            assets/*

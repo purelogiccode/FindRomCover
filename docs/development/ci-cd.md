@@ -142,36 +142,38 @@ Then copy the contents of `wiki-out` into a clone of the wiki repository and pus
 
 ## Release process
 
-Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.6.0`) is pushed.
+Releases are produced by `release.yml`, which runs when a tag named `release_*` (for example `release_3.6.1`) is pushed. The workflow also supports `workflow_dispatch` with a `tag` input for a packaging dry run: it builds every artifact but skips the GitHub release.
 
 ### Before tagging
 
 1. Update the version in `FindRomCover/FindRomCover.csproj` (`Version`, `AssemblyVersion`, and `FileVersion`) and in `FindRomCover.Tests/FindRomCover.Tests.csproj` (`AssemblyVersion` and `FileVersion`) — keep both in sync. The release workflow fails when any of them differs from the tag.
 2. Update `README.md`, `WhatsNew.md`, and `docs/release-notes.md`.
 3. Build, test, and format locally, then push to `master` and confirm CI is green. This push also redeploys the documentation site and the wiki through `docs.yml`.
-4. Create and push the tag:
+4. Optionally dry-run the packaging with `gh workflow run release.yml -f tag=release_3.6.1`; no release is created and the artifacts are kept on the run page.
+5. Create and push the tag:
 
    ```bash
-   git tag release_3.6.0
-   git push origin release_3.6.0
+   git tag release_3.6.1
+   git push origin release_3.6.1
    ```
 
 ### Release workflow jobs
 
 1. **Validate** — parses the tag, requires `release_<major>.<minor>.<patch>`, and compares it with `Version`, `AssemblyVersion`, and `FileVersion` in both project files.
 2. **Test** — builds with warnings as errors and runs the full suite on `windows-latest` before any bundle is produced.
-3. **Build** — publishes five framework-dependent single-file bundles (the native libraries are embedded into the executable; the .NET runtime is never bundled):
+3. **Build** — publishes framework-dependent single-file builds and packages them (the native libraries are embedded into the executable; the .NET runtime is never bundled):
 
-   | Runner | Bundles |
-   |--------|---------|
-   | `windows-latest` | `release_<version>_win-x64.zip`, `release_<version>_win-arm64.zip` |
-   | `ubuntu-latest` | `release_<version>_linux-x64.zip`, `release_<version>_linux-arm64.zip` |
-   | `macos-latest` | `release_<version>_osx-arm64.zip` |
+   | Runner | Packages |
+   |--------|----------|
+   | `windows-latest` (x64 and ARM64) | `release_<version>_win-x64.zip`, `release_<version>_win-x64_setup.exe`, `release_<version>_win-arm64.zip`, `release_<version>_win-arm64_setup.exe` |
+   | `ubuntu-latest` (x64) | `release_<version>_linux-x64.tar.gz`, `.deb`, `.rpm`, `.AppImage` |
+   | `ubuntu-24.04-arm` (ARM64) | `release_<version>_linux-arm64.tar.gz`, `.deb`, `.rpm`, `.AppImage` |
+   | `macos-latest` | `release_<version>_osx-arm64.dmg` |
 
-   There is no Intel-Mac (`osx-x64`) bundle because Magick.NET 15 no longer ships a macOS x64 native library.
+   The Windows installers are compiled with Inno Setup; the Linux packages use nfpm and appimagetool; the macOS disk image contains a `FindRomCover.app` bundle. There is no Intel-Mac (`osx-x64`) build because Magick.NET 15 no longer ships a macOS x64 native library.
 
-   Each archive contains the published application plus `LICENSE.txt`, `README.md`, and `WhatsNew.md`.
-4. **Release** — downloads the bundles and creates the GitHub release. The body is the version's own `# FindRomCover <version> — What's New` section from `WhatsNew.md`; it falls back to a changelog link only when the section cannot be found.
+   Every archive and package contains the published application plus `LICENSE.txt`, `README.md`, and `WhatsNew.md`.
+4. **Release** — downloads the artifacts and creates the GitHub release. The body is the version's own `# FindRomCover <version> — What's New` section from `WhatsNew.md`; it falls back to a changelog link only when the section cannot be found.
 
 The in-app update checker picks up the new release automatically: it reads the latest release's `tag_name` from the GitHub API and parses the version after the `release_` prefix, so tags must keep the `release_<major>.<minor>.<patch>` format.
 

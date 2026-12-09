@@ -1,0 +1,43 @@
+# nfpm configuration template for the Linux .deb and .rpm packages.
+# New-LinuxPackages.sh replaces the @PLACEHOLDER@ tokens with absolute paths and
+# the target version/architecture before calling `nfpm package`.
+name: findromcover
+arch: @DEB_ARCH@
+platform: linux
+version: @VERSION@
+section: games
+priority: optional
+maintainer: Pure Logic Code <support@purelogiccode.com>
+description: |
+  FindRomCover finds and saves missing cover art for retro game ROM collections.
+  It scans a ROM folder, matches existing local images, and can search Google,
+  Bing, the Google Custom Search API, or a vision-capable AI model for artwork.
+  The application is framework-dependent and requires the .NET 11 runtime.
+homepage: https://github.com/purelogiccode/FindRomCover
+license: GPL-3.0-or-later
+recommends:
+  - dotnet-runtime-11.0
+contents:
+  - src: @STAGE_DIR@/FindRomCover
+    dst: /opt/findromcover/FindRomCover
+    file_info:
+      mode: 0755
+  - src: @STAGE_DIR@/FindRomCover.xml
+    dst: /opt/findromcover/FindRomCover.xml
+  - src: @STAGE_DIR@/mame.dat
+    dst: /opt/findromcover/mame.dat
+  - src: @STAGE_DIR@/audio
+    dst: /opt/findromcover/audio
+  - src: @STAGE_DIR@/LICENSE.txt
+    dst: /opt/findromcover/LICENSE.txt
+  - src: @STAGE_DIR@/README.md
+    dst: /opt/findromcover/README.md
+  - src: @STAGE_DIR@/WhatsNew.md
+    dst: /opt/findromcover/WhatsNew.md
+  - src: @REPO_ROOT@/installer/linux/findromcover.desktop
+    dst: /usr/share/applications/findromcover.desktop
+  - src: @REPO_ROOT@/FindRomCover/icon/icon.png
+    dst: /usr/share/icons/hicolor/256x256/apps/findromcover.png
+  - src: /opt/findromcover/FindRomCover
+    dst: /usr/bin/findromcover
+    type: symlink

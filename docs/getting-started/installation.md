@@ -21,23 +21,41 @@ FindRomCover is distributed as a framework-dependent cross-platform desktop appl
 ## Download and install
 
 1. Open the [Releases](https://github.com/purelogiccode/FindRomCover/releases) page.
-2. Download the archive for your platform and architecture:
+2. Download the file for your platform and architecture:
 
-    | File | Platform |
-    |------|----------|
-    | `release_<version>_win-x64.zip` | Windows x64 |
-    | `release_<version>_win-arm64.zip` | Windows ARM64 |
-    | `release_<version>_linux-x64.zip` | Linux x64 |
-    | `release_<version>_linux-arm64.zip` | Linux ARM64 |
-    | `release_<version>_osx-arm64.zip` | macOS Apple Silicon |
+    | Platform | Files |
+    |----------|-------|
+    | Windows x64 | `release_<version>_win-x64_setup.exe` (installer) or `release_<version>_win-x64.zip` (portable) |
+    | Windows ARM64 | `release_<version>_win-arm64_setup.exe` (installer) or `release_<version>_win-arm64.zip` (portable) |
+    | Linux x64 | `release_<version>_linux-x64.deb`, `.rpm`, `.AppImage`, or `.tar.gz` |
+    | Linux ARM64 | `release_<version>_linux-arm64.deb`, `.rpm`, `.AppImage`, or `.tar.gz` |
+    | macOS Apple Silicon | `release_<version>_osx-arm64.dmg` |
 
-    Each archive also contains `LICENSE.txt`, `README.md`, and `WhatsNew.md`. There is no Intel-Mac build because Magick.NET 15 (the image conversion engine) no longer ships a macOS x64 native library.
-3. Extract the archive to a folder of your choice. Settings, caches, and logs are written to your per-user data folder, so the application folder does not need to be writable. If you install under a read-only location such as `Program Files`, screenshots automatically fall back to the data folder.
-4. Start the application:
-   - Windows: run `FindRomCover.exe`.
-   - Linux and macOS: make the binary executable once (`chmod +x FindRomCover`) if needed, then run the `FindRomCover` executable from the extracted folder.
+    There is no Intel-Mac build because Magick.NET 15 (the image conversion engine) no longer ships a macOS x64 native library.
 
-No installer is required. To uninstall, delete the extracted folder and, optionally, the data folder described below.
+3. Install or unpack it:
+
+    **Windows**
+
+    - **Installer** - run the `..._setup.exe` file and follow the wizard. It installs for the current user, creates Start Menu and optional desktop shortcuts, and registers an uninstaller in **Apps & features**.
+    - **Portable zip** - extract the archive to a folder of your choice and run `FindRomCover.exe`.
+
+    **Linux**
+
+    - **Debian/Ubuntu** - `sudo apt install ./release_<version>_linux-x64.deb` (use the ARM64 file on ARM).
+    - **Fedora/RHEL** - `sudo dnf install ./release_<version>_linux-x64.rpm` (use the ARM64 file on ARM).
+    - **AppImage** - `chmod +x release_<version>_linux-x64.AppImage`, then run it.
+    - **tar.gz** - extract the archive and run `FindRomCover` (`chmod +x FindRomCover` if needed).
+
+    The `.deb` and `.rpm` packages install to `/opt/findromcover`, add a `/usr/bin/findromcover` launcher, and register a desktop entry and icon.
+
+    **macOS**
+
+    - Open the `.dmg`, drag **FindRomCover** to **Applications**, and launch it. The build is unsigned, so on first launch use right-click > **Open** (or **System Settings > Privacy & Security > Open Anyway**).
+
+4. Settings, caches, and logs are written to your per-user data folder, so the application folder does not need to be writable. If you install under a read-only location such as `Program Files` or `/opt`, screenshots automatically fall back to the data folder.
+
+Every package contains `LICENSE.txt`, `README.md`, and `WhatsNew.md`. The portable Windows zip and the Linux `.tar.gz` can be removed by deleting the extracted folder; the Windows installer registers an uninstaller, and the `.deb`/`.rpm` packages can be removed with your package manager.
 
 ## First run
 
@@ -80,9 +98,14 @@ See [Data Storage](../configuration/data-storage.md) for retention rules and bac
 
 FindRomCover checks GitHub for a newer release at startup and offers to open the release page. To update manually:
 
-1. Download the latest archive for your platform from [Releases](https://github.com/purelogiccode/FindRomCover/releases).
+1. Download the latest file for your platform from [Releases](https://github.com/purelogiccode/FindRomCover/releases).
 2. Close FindRomCover.
-3. Extract the new archive over the existing folder, keeping your data folder untouched.
+3. Install or unpack the new version:
+    - Windows installer: run the new `..._setup.exe`; it upgrades the existing installation.
+    - Windows portable zip or Linux tar.gz: extract over the existing folder.
+    - Linux `.deb`/`.rpm`: install the new package with your package manager.
+    - Linux AppImage: replace the old AppImage file.
+    - macOS: open the new `.dmg` and replace **FindRomCover** in **Applications**.
 4. Start FindRomCover again. Settings are preserved because they live in the per-user data folder.
 
 ## Building from source
@@ -101,6 +124,9 @@ dotnet build
 |---------|----------|
 | ".NET runtime not found" on Windows | Install the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) and start the app again |
 | ".NET runtime not found" on Linux or macOS | Install the [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0) and start the app again |
+| `.deb`/`.rpm` install warns about `dotnet-runtime-11.0` | The packages recommend the Microsoft runtime package; install it from Microsoft's feed or the [.NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0) |
+| AppImage does not start because FUSE is unavailable | Run it with `--appimage-extract-and-run`, or install your distribution's FUSE 2 compatibility package |
+| macOS says FindRomCover is damaged or from an unidentified developer | The build is unsigned; right-click the app and choose **Open**, or allow it under **System Settings > Privacy & Security** |
 | Windows SmartScreen warning | The builds are unsigned; choose **More info** and **Run anyway** if you trust the download |
 | "The embedded WebView2 Runtime is not available" (Windows) | Follow the in-app prompt to open the Microsoft download page, install the runtime, then restart FindRomCover. Until then, web searches open in your system browser |
 | "The embedded WebKitGTK is not available" (Linux) | Install WebKitGTK from your distribution, or let the app open the WebKitGTK download page. Until then, web searches open in your system browser |

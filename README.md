@@ -32,7 +32,7 @@
 # FindRomCover
 
 A powerful cross-platform desktop application (Windows, Linux, and macOS) designed to help you automatically find and download missing cover art for your retro gaming ROM collection.
-It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates. Version **3.6** moves the application to .NET 11, refreshes the UI and logging stack, and fixes reopening the log window.
+It supports **Local Similarity Search** across your existing image folder, plus **Google Web Image Search**, **Bing Web Image Search**, and the **Google Custom Search API** to fetch high-quality game cover images. Version **3.3** migrated the app to Avalonia and added an optional **AI Vision Assist** that looks at the candidates and picks the best cover for you. Version **3.4** added custom AI request parameters and hardened web-tab image handling. Version **3.5** focuses on reliability, settings safety, AI robustness, and CI hardening; **3.5.1** is a maintenance release with diagnostics fixes and dependency updates. Version **3.6** moves the application to .NET 11, refreshes the UI and logging stack, and fixes reopening the log window. Version **3.6.1** adds native installers: Windows setup, Linux deb/rpm/AppImage/tar.gz, and a macOS disk image.
 
 ![Main Window](screenshot.png)
 
@@ -40,6 +40,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 
 ## What's New in 3.6
 
+- **Native packages everywhere** — Windows ships a per-user Inno Setup installer next to the portable zip, Linux ships `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` for x64 and ARM64, and macOS ships a `.dmg` with a `FindRomCover.app` bundle.
 - **Log window reopens reliably** — the *Show/Hide Log Window* menu item no longer throws `Cannot re-show a closed window`; the log window is recreated on demand instead of reusing a closed instance.
 - **.NET 11 stack** — targets .NET 11 with C# 15 and updates Avalonia 12.2.1, MessagePack 4.0.0, Magick.NET 15.1.2, Microsoft.Data.Sqlite/DI 11.0.1, and Serilog 4.4.2 / Sinks.File 8.0.0. Released bundles now require the .NET 11 runtime.
 
@@ -56,7 +57,7 @@ It supports **Local Similarity Search** across your existing image folder, plus 
 
 - **Documentation site**: [purelogiccode.github.io/FindRomCover](https://purelogiccode.github.io/FindRomCover/)
 - **Wiki**: [github.com/purelogiccode/FindRomCover/wiki](https://github.com/purelogiccode/FindRomCover/wiki)
-- **What's New in 3.6.0**: [WhatsNew.md](WhatsNew.md)
+- **What's New in 3.6.1**: [WhatsNew.md](WhatsNew.md)
 - **Source**: [`docs/`](docs/) — built with MkDocs Material and synced to the wiki by CI
 - **Recommended AI models**: [RecommendedModels.md](RecommendedModels.md)
 
@@ -108,18 +109,20 @@ You can add or remove supported extensions through the `Settings > Edit Supporte
 
 1. **Download the latest release** from the [Releases](https://github.com/purelogiccode/FindRomCover/releases) page:
 
-    | File | Platform |
-    |------|----------|
-    | `release_<version>_win-x64.zip` | Windows x64 |
-    | `release_<version>_win-arm64.zip` | Windows ARM64 |
-    | `release_<version>_linux-x64.zip` | Linux x64 |
-    | `release_<version>_linux-arm64.zip` | Linux ARM64 |
-    | `release_<version>_osx-arm64.zip` | macOS Apple Silicon |
+    | Platform | Files |
+    |----------|-------|
+    | Windows x64 | `release_<version>_win-x64_setup.exe` (installer) or `release_<version>_win-x64.zip` (portable) |
+    | Windows ARM64 | `release_<version>_win-arm64_setup.exe` (installer) or `release_<version>_win-arm64.zip` (portable) |
+    | Linux x64 | `release_<version>_linux-x64.deb`, `.rpm`, `.AppImage`, or `.tar.gz` |
+    | Linux ARM64 | `release_<version>_linux-arm64.deb`, `.rpm`, `.AppImage`, or `.tar.gz` |
+    | macOS Apple Silicon | `release_<version>_osx-arm64.dmg` |
 
-    Each archive contains a single `FindRomCover` executable with the native libraries embedded (the .NET 11 runtime is required and **not** bundled), plus `LICENSE.txt`, `README.md`, and `WhatsNew.md`. There is no Intel-Mac build because Magick.NET 15 no longer ships a macOS x64 native library.
-2. **Extract** the archive to a folder of your choice.
-3. **Run** `FindRomCover.exe` on Windows, or the `FindRomCover` executable on Linux/macOS (you may need `chmod +x FindRomCover` first).
-4. **Configure API keys** (if using Google API search, see Setup section below).
+    Every build is a framework-dependent single-file executable with the native libraries embedded (the .NET 11 runtime is required and **not** bundled). The archives and installers also carry `LICENSE.txt`, `README.md`, and `WhatsNew.md`. There is no Intel-Mac build because Magick.NET 15 no longer ships a macOS x64 native library.
+2. **Install or unpack** it:
+    - **Windows** - run the `..._setup.exe` installer, or extract the portable zip and run `FindRomCover.exe`.
+    - **Linux** - install the `.deb` with `sudo apt install ./release_<version>_linux-x64.deb`, the `.rpm` with `sudo dnf install ./release_<version>_linux-x64.rpm`, or run the AppImage after `chmod +x`. The `.tar.gz` is a portable archive.
+    - **macOS** - open the `.dmg`, drag **FindRomCover** to **Applications**, then right-click > **Open** on first launch (the build is unsigned).
+3. **Configure API keys** (if using Google API search, see Setup section below).
 
 ### API Setup (Only for Google Custom Search API)
 

@@ -2,6 +2,23 @@
 
 Complete version history for FindRomCover. Download links for each release are available on the [Releases](https://github.com/purelogiccode/FindRomCover/releases) page.
 
+## 3.6.1 — 2026-12-09
+
+Changes how FindRomCover is delivered: every platform now has a native installer or package format in addition to the portable builds.
+
+### Installers & Packages
+
+- **Windows** — the portable zip is joined by an Inno Setup installer for x64 and ARM64 (`release_<version>_win-<arch>_setup.exe`). The installer is per-user by default, creates Start Menu and optional desktop shortcuts, and registers a proper uninstaller.
+- **Linux** — x64 and ARM64 builds now ship as `.deb`, `.rpm`, `.AppImage`, and `.tar.gz`. The `.deb`/`.rpm` packages install to `/opt/findromcover`, add a `/usr/bin/findromcover` launcher, and register a desktop entry and icon.
+- **macOS** — Apple Silicon builds ship as a `.dmg` containing a `FindRomCover.app` bundle with a generated `.icns` icon and a drag-to-Applications layout. The build remains unsigned, so the first launch requires right-click > **Open**.
+
+### Under the Hood
+
+- The release workflow now packages every target on its native runner (including an ARM64 Linux runner) and publishes 13 assets per release.
+- New `installer/` definitions (nfpm and Inno Setup) and `scripts/release/` helpers keep the packaging reproducible; the workflow can be dry-run with `workflow_dispatch` without creating a release.
+- Documentation updated for the new download formats and first-run steps.
+- Version bumped to **3.6.1**.
+
 ## 3.6.0 — 2026-12-09
 
 Moves the application to .NET 11 (C# 15), refreshes the UI, data, and logging dependencies, and fixes reopening the log window.

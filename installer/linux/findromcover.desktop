@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FindRomCover
+GenericName=ROM Cover Finder
+Comment=Find and save missing cover art for retro game ROM collections
+Exec=findromcover
+Icon=findromcover
+Terminal=false
+Categories=Game;Utility;
+Keywords=rom;mame;cover;art;emulator;
+StartupNotify=true
